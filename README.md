@@ -2,50 +2,13 @@
 
 ## Expo 接入（Android / iOS）
 
-使用自定义开发包或独立发布包。标准 Expo Go 的原生模块由其安装包决定，接入 JPush 后需要重新编译原生 App。安装本分支或包含此配置插件的版本，以及配套的 `jcore-react-native`。从源码运行可参照 [Expo 示例](example-expo/README.md)。
-
-在现有的 `app.config.js` 中加入插件，也可以在 `app.json` 中填写对应值。
-
-```js
-plugins: [
-  ['jpush-react-native', {
-    appKey: process.env.JPUSH_APP_KEY,
-    channel: 'developer-default',
-    iosPushEnvironment: 'development',
-    // 可选 Android 厂商通道，下面以小米为例
-    // xiaomi: { appId: process.env.XIAOMI_APP_ID, appKey: process.env.XIAOMI_APP_KEY },
-  }],
-]
-```
-
-- `appKey` 必填，`channel` 默认 `developer-default`。Android 通过 Gradle manifest placeholders 配置，iOS 使用 Info.plist；应用包名、Bundle ID 和极光控制台须一致。厂商通道按下面的配置分别启用。
-- `iosPushEnvironment` 为 `development`（默认）或 `production`，应与 APNs 凭据、签名和发送环境一致。在 Apple Developer 启用 Push Notifications，在极光控制台配置对应凭据。发送用的 MasterSecret 仅保存在服务端。
-- 修改配置后重新生成、构建并安装原生工程，例如 `npx expo prebuild` 后执行 `npx expo run:ios --device` 或 `npx expo run:android --device`。使用 EAS 的项目同样需要重新构建。首次迁移手工维护的原生目录时先保存已有改动。
-- 业务在获得用户同意后调用 `JPush.init()`，从插件配置读取接入参数，继续使用 `getRegistrationID`、`addNotificationListener` 和 `removeListener`。iOS 会在应用首次初始化之后的冷启动提前注册通知委托，将通知点击缓存到对应 JS 监听器就绪。初始化时可继续传入原有 iOS 参数。
-- 插件通过 AppDelegate 接入，保留 Expo 模板自身的窗口和 Scene 生命周期。使用自定义 AppDelegate 的项目需保留 Expo 的启动和 token 转发，清理重复的手工 JPush 接入代码。
-- 已验证 Expo SDK 52–58 默认 Android 和 iOS 模板的 prebuild。使用 iOS 27 SDK 构建并在 iOS 27 上运行时，UIKit 要求宿主采用 Scene 生命周期。Expo 58 的默认模板已采用 Scene；SDK 55 的默认模板在该组合下会在启动时被系统终止。SDK 55 可使用与其配套的工具链，或由宿主迁移 Scene。已在 Expo 55 的 Scene 宿主和 Expo 58 默认宿主验证 APNs 沙箱通知与冷启动点击。[Apple 迁移说明](https://developer.apple.com/documentation/uikit/transitioning-to-the-uikit-scene-based-life-cycle) · [Expo 55 工具链说明](https://expo.dev/changelog/sdk-55)
-
-
-
+在 Expo 项目中，使用配置插件生成原生配置，再构建并安装自己的 App。已有 Expo 项目从[安装与集成指南](documents/Expo-integration.md)开始；要先在真机上体验推送，请运行[仓库示例](example-expo/README.md)。
 
 ### Android 厂商通道
 
-在 `plugins` 的 `jpush-react-native` 选项中按需添加下列字段。多个通道可以一起使用。省略字段或设置为 `false` 会移除本插件所加的对应适配包。JPush 6.3.0 的适配包通过 Maven 引入配套厂商 SDK。
+小米、华为、荣耀、OPPO、vivo、魅族和 FCM 可以单独或组合启用，华硕由原生 SDK 内置。字段名、服务文件位置和验收办法见[厂商配置表](documents/Expo-integration.md#android-vendors)。
 
-| 通道 | 插件选项 | 客户端配置 |
-|---|---|---|
-| 小米 | `xiaomi: { appId, appKey }` | 两项必填，可带或省略 `MI-` 前缀 |
-| 华为 | `huawei: { agconnectServicesFile: './config/agconnect-services.json' }` | 插件添加 HMS 仓库和 AGConnect 构建插件，将 JSON 复制到生成的应用模块 |
-| 荣耀 | `honor: { appId }` | 插件添加荣耀 Maven 仓库并写入应用 ID |
-| OPPO | `oppo: { appId, appKey, appSecret }` | 三项必填，可带或省略 `OP-` 前缀；使用 OPPO 客户端 SDK 要求的参数 |
-| vivo | `vivo: { appId, appKey }` | 两项均为字符串 |
-| 魅族 | `meizu: { appId, appKey }` | 两项必填，可带或省略 `MZ-` 前缀 |
-| Google FCM | `fcm: true` | 同时设置 Expo 标准字段 `android.googleServicesFile` 指向应用的 `google-services.json`，由 Expo 管理 Google Services |
-| 华硕 | 无需插件选项 | JPush 主 SDK 已包含华硕接收器，按极光控制台说明启用，具体取决于机型和系统 |
-
-将华为和 FCM 的源 JSON 放在生成的 `android/` 目录以外，并保证其中的 Android 包名与实际构建一致。关闭华为通道时，插件清理自己生成且内容未被手改的配置副本。Firebase 如同时用于其他功能，可以独立保留 `android.googleServicesFile`。
-
-在各厂商平台申请推送能力，按厂商要求核对包名和签名，并在极光控制台配置、启用相应通道。验收厂商送达时使用对应品牌真机，先确认厂商 token，再用 Registration ID 定向发送并核对实际路由。`MasterSecret`、FCM 服务账号私钥等发送凭据仅在服务端使用。蔚来独立通道已从 JPush Android SDK 6.1.0 起停止支持。[厂商集成指南](https://docs.jiguang.cn/jpush/client/Android/android_3rd_guide) · [厂商参数申请](https://docs.jiguang.cn/jpush/client/Android/android_3rd_param) · [Android SDK 更新记录](https://docs.jiguang.cn/jpush/jpush_changelog/updates_Android)
+下文的手工链接、Gradle 和 Xcode 配置适用于自行维护原生工程的普通 RN 项目。Expo 自定义构建的操作步骤均在上述指南中。
 
 ## ChangeLog
 
