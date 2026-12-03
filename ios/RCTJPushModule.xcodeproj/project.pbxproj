@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7BFB2822F8C34B14927BF3B3 /* JPushExpoNotifications.m in Sources */ = {isa = PBXBuildFile; fileRef = 86826DF85A564BA2B0848891 /* JPushExpoNotifications.m */; };
 		5C103CA7236041E7000AD3DA /* RCTJPushEventQueue.m in Sources */ = {isa = PBXBuildFile; fileRef = 5C103CA6236041E7000AD3DA /* RCTJPushEventQueue.m */; };
 		624386D81E096B8800F69E07 /* RCTJPushModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 624386D41E096B8800F69E07 /* RCTJPushModule.m */; };
 /* End PBXBuildFile section */
@@ -24,7 +25,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		E577EFF350274FAB8AEE9EF2 /* JPushExpoNotifications.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = JPushExpoNotifications.h; sourceTree = "<group>"; };
 		5C103CA5236041E7000AD3DA /* RCTJPushEventQueue.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = RCTJPushEventQueue.h; sourceTree = "<group>"; };
+		86826DF85A564BA2B0848891 /* JPushExpoNotifications.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = JPushExpoNotifications.m; sourceTree = "<group>"; };
 		5C103CA6236041E7000AD3DA /* RCTJPushEventQueue.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = RCTJPushEventQueue.m; sourceTree = "<group>"; };
 		624386D31E096B8800F69E07 /* RCTJPushModule.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = RCTJPushModule.h; sourceTree = "<group>"; };
 		624386D41E096B8800F69E07 /* RCTJPushModule.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = RCTJPushModule.m; sourceTree = "<group>"; };
@@ -69,7 +72,9 @@
 		6280980C1CEDC407000D3A81 /* RCTJPushModule */ = {
 			isa = PBXGroup;
 			children = (
+				E577EFF350274FAB8AEE9EF2 /* JPushExpoNotifications.h */,
 				5C103CA5236041E7000AD3DA /* RCTJPushEventQueue.h */,
+				86826DF85A564BA2B0848891 /* JPushExpoNotifications.m */,
 				5C103CA6236041E7000AD3DA /* RCTJPushEventQueue.m */,
 				624386D31E096B8800F69E07 /* RCTJPushModule.h */,
 				624386D41E096B8800F69E07 /* RCTJPushModule.m */,
@@ -135,6 +140,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				624386D81E096B8800F69E07 /* RCTJPushModule.m in Sources */,
+				7BFB2822F8C34B14927BF3B3 /* JPushExpoNotifications.m in Sources */,
 				5C103CA7236041E7000AD3DA /* RCTJPushEventQueue.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
