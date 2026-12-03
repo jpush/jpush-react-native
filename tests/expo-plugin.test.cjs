@@ -29,6 +29,7 @@ test('Gradle options can be changed or removed on repeated prebuild', () => {
   const application = { language: 'kt', contents: 'override fun onCreate() {\n    super.onCreate()\n}' };
   const apply = plugin('withAndroid.js', {
     withAppBuildGradle: runMod(build), withMainApplication: runMod(application),
+    withProjectBuildGradle: c => c, withDangerousMod: c => c,
   });
   const options = { appKey: 'key', channel: 'a"$b // jpush-react-native end', xiaomi: { appId: 'MI-1', appKey: '2' } };
   apply({}, options);
@@ -41,6 +42,35 @@ test('Gradle options can be changed or removed on repeated prebuild', () => {
   apply({}, { appKey: 'another', channel: 'dev' });
   assert.ok(build.contents.includes('"host"') && build.contents.includes('another'));
   assert.doesNotMatch(build.contents, /XIAOMI|cn\.jiguang\.sdk\.plugin:xiaomi/);
+});
+
+test('a host-owned Huawei plugin is preserved when the channel is toggled', () => {
+  const build = { language: 'groovy', contents: "apply plugin: 'com.huawei.agconnect'\n" };
+  const apply = plugin('withAndroid.js', {
+    withAppBuildGradle: runMod(build), withMainApplication: c => c,
+    withProjectBuildGradle: c => c, withDangerousMod: c => c,
+  });
+  const base = { appKey: 'base', channel: 'demo' };
+  apply({}, { ...base, huawei: { agconnectServicesFile: 'huawei.json' } });
+  assert.equal(build.contents.match(/apply plugin: ['"]com\.huawei\.agconnect['"]/g).length, 1);
+  apply({}, base);
+  assert.match(build.contents, /apply plugin: 'com\.huawei\.agconnect'/);
+  assert.doesNotMatch(build.contents, /cn\.jiguang\.sdk\.plugin:huawei/);
+});
+
+test('Kotlin application modules apply the Huawei and Google plugins with Kotlin syntax', () => {
+  const build = { language: 'kt', contents: 'plugins { id("com.android.application") }\n' };
+  const apply = plugin('withAndroid.js', {
+    withAppBuildGradle: runMod(build), withMainApplication: c => c,
+    withProjectBuildGradle: c => c, withDangerousMod: c => c,
+  });
+  const conf = { android: { googleServicesFile: './firebase.json' } };
+  const base = { appKey: 'key', channel: 'dev' };
+  apply(conf, { ...base, fcm: true, huawei: { agconnectServicesFile: './hms.json' } });
+  assert.match(build.contents, /apply\(plugin = "com.huawei.agconnect"\)/);
+  assert.match(build.contents, /apply\(plugin = "com.google.gms.google-services"\)/);
+  apply(conf, base);
+  assert.doesNotMatch(build.contents, /agconnect|google-services|:fcm:/);
 });
 
 test('Swift templates share the same launch hook and preserve an existing token callback', () => {
