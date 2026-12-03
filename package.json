@@ -16,7 +16,13 @@
     "JPush"
   ],
   "peerDependencies": {
+    "expo": "*",
     "jcore-react-native": ">= 2.3.8",
     "react-native": ">= 0.50"
+  },
+  "peerDependenciesMeta": {
+    "expo": {
+      "optional": true
+    }
   }
 }

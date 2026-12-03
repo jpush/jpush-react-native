@@ -1,5 +1,15 @@
 # JPush-React-Native
 
+## Expo 接入（Android / iOS）
+
+在 Expo 项目中，使用配置插件生成原生配置，再构建并安装自己的 App。已有 Expo 项目从[安装与集成指南](documents/Expo-integration.md)开始；要先在真机上体验推送，请运行[仓库示例](example-expo/README.md)。
+
+### Android 厂商通道
+
+小米、华为、荣耀、OPPO、vivo、魅族和 FCM 可以单独或组合启用，华硕由原生 SDK 内置。字段名、服务文件位置和验收办法见[厂商配置表](documents/Expo-integration.md#android-vendors)。
+
+下文的手工链接、Gradle 和 Xcode 配置适用于自行维护原生工程的普通 RN 项目。Expo 自定义构建的操作步骤均在上述指南中。
+
 ## ChangeLog
 
 1. 从RN-JPush2.7.5开始，重新支持TypeScript

@@ -3,6 +3,7 @@
 .idea/
 .github/
 example/
+example-expo/
 cursor.md
 *.tgz
 **/xcuserdata/

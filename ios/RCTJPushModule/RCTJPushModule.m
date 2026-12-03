@@ -1,5 +1,6 @@
 #import "RCTJPushModule.h"
 #import "JPushBridgeSupport.h"
+#import "JPushExpoNotifications.h"
 #import <CoreLocation/CoreLocation.h>
 
 //常量
@@ -63,7 +64,7 @@
 #define MOBILE_NUMBER_EVENT       @"MobileNumberEvent"
 
 
-@interface RCTJPushModule ()
+@interface RCTJPushModule () <JPushExpoClickListener>
 @property(nonatomic, strong) JPushPromiseRegistry *bridgeReplies;
 
 @end
@@ -130,8 +131,33 @@ RCT_EXPORT_MODULE(JPushModule);
 }
 
 
+- (NSDictionary *)constantsToExport {
+    return @{@"jpushExpoConfigured": @([JPushExpoNotifications configuration] != nil)};
+}
+
+RCT_EXPORT_METHOD(setExpoClickListener:(BOOL)local enabled:(BOOL)enabled) {
+    if (![JPushExpoNotifications configuration]) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [JPushExpoNotifications setListener:self forLocal:local enabled:enabled];
+    });
+}
+
+- (void)deliverExpoNotificationClick:(NSNotification *)notification {
+    if ([notification.name isEqualToString:J_LOCAL_NOTIFICATION_OPENED_EVENT]) {
+        [self sendLocalNotificationEvent:notification];
+    } else {
+        [self sendApnsNotificationEvent:notification];
+    }
+}
+
 // RCTEventEmitter.invalidate did not exist in RN 0.50. Clean up directly without requiring it.
 - (void)invalidate {
+    if ([JPushExpoNotifications configuration]) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [JPushExpoNotifications setListener:self forLocal:NO enabled:NO];
+            [JPushExpoNotifications setListener:self forLocal:YES enabled:NO];
+        });
+    }
     [self.bridgeReplies invalidate];
     [[NSNotificationCenter defaultCenter] removeObserver:self];
     [self stopObserving];
@@ -243,23 +269,29 @@ RCT_EXPORT_METHOD(setDebugMode: (BOOL )enable)
 
 RCT_EXPORT_METHOD(setupWithConfig:(NSDictionary *)params)
 {
+    NSDictionary *expo = [JPushExpoNotifications configuration];
+    if (expo) {
+        NSMutableDictionary *values = [expo mutableCopy];
+        if (params) [values addEntriesFromDictionary:params];
+        params = values;
+    }
     if (params[@"appKey"] && params[@"channel"] && params[@"production"]) {
            // JPush初始化配置
-           NSMutableDictionary *launchOptions = [NSMutableDictionary dictionaryWithDictionary:self.bridge.launchOptions];
+           NSMutableDictionary *launchOptions = [NSMutableDictionary dictionaryWithDictionary:self.bridge.launchOptions ?: @{}];
            [JPUSHService setupWithOption:launchOptions appKey:params[@"appKey"]
                                  channel:params[@"channel"] apsForProduction:[params[@"production"] boolValue]];
 
            dispatch_async(dispatch_get_main_queue(), ^{
-               // APNS
-               JPUSHRegisterEntity * entity = [[JPUSHRegisterEntity alloc] init];
-               if (@available(iOS 12.0, *)) {
-                 entity.types = JPAuthorizationOptionAlert|JPAuthorizationOptionBadge|JPAuthorizationOptionSound|JPAuthorizationOptionProvidesAppNotificationSettings;
+               if (expo) {
+                   [JPushExpoNotifications activateAfterInit];
+               } else {
+                   JPUSHRegisterEntity *entity = [[JPUSHRegisterEntity alloc] init];
+                   if (@available(iOS 12.0, *)) {
+                       entity.types = JPAuthorizationOptionAlert|JPAuthorizationOptionBadge|JPAuthorizationOptionSound|JPAuthorizationOptionProvidesAppNotificationSettings;
+                   }
+                   [JPUSHService registerForRemoteNotificationConfig:entity delegate:[[UIApplication sharedApplication] delegate]];
+                   [[NSNotificationCenter defaultCenter] addObserver:[[UIApplication sharedApplication] delegate] selector:@selector(networkDidReceiveMessage:) name:kJPFNetworkDidReceiveMessageNotification object:nil];
                }
-               [JPUSHService registerForRemoteNotificationConfig:entity delegate:[[UIApplication sharedApplication] delegate]];
-               [launchOptions objectForKey: UIApplicationLaunchOptionsRemoteNotificationKey];
-               // 自定义消息
-               NSNotificationCenter *defaultCenter = [NSNotificationCenter defaultCenter];
-               [defaultCenter addObserver:[[UIApplication sharedApplication] delegate] selector:@selector(networkDidReceiveMessage:) name:kJPFNetworkDidReceiveMessageNotification object:nil];
                // 地理围栏
                [JPUSHService registerLbsGeofenceDelegate:[[UIApplication sharedApplication] delegate] withLaunchOptions:launchOptions];
                // 应用内消息

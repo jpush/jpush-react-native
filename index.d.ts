@@ -63,10 +63,10 @@ export default class JPush {
   /**
    * 初始化推送服务
    * {"appKey":"","channel":"dev","production":1}
-   * 请在componentDidMount()调用init,否则会影响通知点击事件的回调
+   * Android 或配置了 Expo 插件的项目可省略参数；普通 RN iOS 传入下列配置。
    *
    */
-  static init(params: {
+  static init(params?: {
     appKey: string;
     channel: string;
     production: boolean;
