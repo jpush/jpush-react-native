@@ -51,6 +51,20 @@ const MobileNumberEvent      = 'MobileNumberEvent'       //电话号码事件
 const VoipMessageEvent = 'VoipMessageEvent'
 const CommandEvent      = 'CommandEvent'       //COMMAND事件
 
+// Signal readiness only after installing the JS listener. A process launched by
+// a notification can receive the native callback before React mounts.
+const expoClickListeners = [new Map(), new Map()]
+function addExpoClickListener(local, callback) {
+    if (Platform.OS !== 'ios' || !JPushModule || !JPushModule.jpushExpoConfigured) return false
+    const subscriptions = expoClickListeners[Number(local)]
+    if (!subscriptions.has(callback)) {
+        const event = local ? LocalNotificationEvent : NotificationEvent
+        subscriptions.set(callback, DeviceEventEmitter.addListener(event, callback))
+        if (subscriptions.size === 1) JPushModule.setExpoClickListener(local, true)
+    }
+    return true
+}
+
 export default class JPush {
 
     /*
@@ -69,10 +83,13 @@ export default class JPush {
     * 请在componentDidMount()调用init，否则会影响通知点击事件的回调
     * */
     static init(params) {
+        if (!JPushModule) {
+            throw bridgeError('NATIVE_MODULE_UNAVAILABLE', 'JPush requires a native build. In Expo, install your own development build with the jpush-react-native config plugin.')
+        }
         if (Platform.OS == "android") {
             JPushModule.init()
         } else {
-            JPushModule.setupWithConfig(params)
+            JPushModule.setupWithConfig(params || {})
         }
     }
 
@@ -500,6 +517,7 @@ export default class JPush {
     *
     * */
     static addNotificationListener(callback) {
+        if (addExpoClickListener(false, callback)) return
         listeners[callback] = DeviceEventEmitter.addListener(
             NotificationEvent, result => {
                 callback(result)
@@ -525,6 +543,7 @@ export default class JPush {
     *
     * */
     static addLocalNotificationListener(callback) {
+        if (addExpoClickListener(true, callback)) return
         listeners[callback] = DeviceEventEmitter.addListener(
             LocalNotificationEvent, result => {
                 callback(result)
@@ -642,6 +661,14 @@ export default class JPush {
 
     //移除事件
     static removeListener(callback) {
+        expoClickListeners.forEach((subscriptions, index) => {
+            const entry = subscriptions.get(callback)
+            if (entry) {
+                entry.remove()
+                subscriptions.delete(callback)
+                if (subscriptions.size === 0) JPushModule.setExpoClickListener(index === 1, false)
+            }
+        })
         const voipSubscription = voipListeners.get(callback)
         if (voipSubscription) {
             voipSubscription.remove()
