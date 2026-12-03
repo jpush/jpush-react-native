@@ -160,3 +160,42 @@ test('repeated same-callback VoIP registration is idempotent and unmount removes
   assert.equal(values.length,1);assert.equal(events.has('VoipMessageEvent'),false);
   JPush.removeListener(callback); // Idempotent component cleanup.
 });
+
+test('Expo registers a native click consumer only after the JS subscription exists', () => {
+  const changes = [], received = [];
+  let events;
+  const api = load('ios', {
+    jpushExpoConfigured: true,
+    setExpoClickListener(local, active) {
+      changes.push([local, active]);
+      if (active) events.get(local ? 'LocalNotificationEvent' : 'NotificationEvent')({cold: true});
+    },
+  });
+  events = api.events;
+  const a = event => received.push(event), b = () => {};
+  api.JPush.addNotificationListener(a);
+  api.JPush.addNotificationListener(a);
+  api.JPush.addNotificationListener(b);
+  api.JPush.addLocalNotificationListener(a);
+  api.JPush.removeListener(a);
+  api.JPush.removeListener(b);
+  assert.deepEqual(changes, [[false, true], [true, true], [true, false], [false, false]]);
+  assert.equal(received.length, 2);
+  assert.equal(events.size, 0);
+});
+
+test('ordinary RN listeners and explicit init parameters retain their original behavior', () => {
+  const received = [];
+  const {JPush, events} = load('ios', {
+    jpushExpoConfigured: false,
+    setExpoClickListener() { throw new Error('unexpected Expo integration'); },
+    setupWithConfig(config) { received.push(config); },
+  });
+  const cb = value => received.push(value);
+  const config = {appKey: 'example', channel: 'demo', production: false};
+  JPush.init(config);
+  JPush.addNotificationListener(cb);
+  events.get('NotificationEvent')('tap');
+  JPush.removeListener(cb);
+  assert.deepEqual(received, [config, 'tap']);
+});
