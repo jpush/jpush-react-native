@@ -1,5 +1,32 @@
 # JPush-React-Native
 
+## Expo 接入（Android / iOS）
+
+使用自定义开发包或独立发布包。标准 Expo Go 的原生模块由其安装包决定，接入 JPush 后需要重新编译原生 App。安装本分支或包含此配置插件的版本，以及配套的 `jcore-react-native`。从源码运行可参照 [Expo 示例](example-expo/README.md)。
+
+在现有的 `app.config.js` 中加入插件，也可以在 `app.json` 中填写对应值。
+
+```js
+plugins: [
+  ['jpush-react-native', {
+    appKey: process.env.JPUSH_APP_KEY,
+    channel: 'developer-default',
+    iosPushEnvironment: 'development',
+    // 按需启用 Android 小米通道
+    // xiaomi: { appId: process.env.XIAOMI_APP_ID, appKey: process.env.XIAOMI_APP_KEY },
+  }],
+]
+```
+
+- `appKey` 必填，`channel` 默认 `developer-default`。Android 通过 Gradle manifest placeholders 配置，iOS 使用 Info.plist；应用包名、Bundle ID 和极光控制台须一致。小米参数填写后才加入小米依赖，两项都要提供，客户端参数允许带或省略 `MI-` 前缀。
+- `iosPushEnvironment` 为 `development`（默认）或 `production`，应与 APNs 凭据、签名和发送环境一致。在 Apple Developer 启用 Push Notifications，在极光控制台配置对应凭据。发送用的 MasterSecret 仅保存在服务端。
+- 修改配置后重新生成、构建并安装原生工程，例如 `npx expo prebuild` 后执行 `npx expo run:ios --device` 或 `npx expo run:android --device`。使用 EAS 的项目同样需要重新构建。首次迁移手工维护的原生目录时先保存已有改动。
+- 业务在获得用户同意后调用 `JPush.init()`，从插件配置读取接入参数，继续使用 `getRegistrationID`、`addNotificationListener` 和 `removeListener`。iOS 会在应用首次初始化之后的冷启动提前注册通知委托，将通知点击缓存到对应 JS 监听器就绪。初始化时可继续传入原有 iOS 参数。
+- 插件通过 AppDelegate 接入，保留 Expo 模板自身的窗口和 Scene 生命周期。使用自定义 AppDelegate 的项目需保留 Expo 的启动和 token 转发，清理重复的手工 JPush 接入代码。
+- 已验证 Expo SDK 52–58 默认 Android 和 iOS 模板的 prebuild。使用 iOS 27 SDK 构建并在 iOS 27 上运行时，UIKit 要求宿主采用 Scene 生命周期。Expo 58 的默认模板已采用 Scene；SDK 55 的默认模板在该组合下会在启动时被系统终止。SDK 55 可使用与其配套的工具链，或由宿主迁移 Scene。已在 Expo 55 的 Scene 宿主和 Expo 58 默认宿主验证 APNs 沙箱通知与冷启动点击。[Apple 迁移说明](https://developer.apple.com/documentation/uikit/transitioning-to-the-uikit-scene-based-life-cycle) · [Expo 55 工具链说明](https://expo.dev/changelog/sdk-55)
+
+
+
 ## ChangeLog
 
 1. 从RN-JPush2.7.5开始，重新支持TypeScript
