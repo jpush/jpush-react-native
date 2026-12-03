@@ -7,14 +7,14 @@ PODS:
   - hermes-engine (0.74.1):
     - hermes-engine/Pre-built (= 0.74.1)
   - hermes-engine/Pre-built (0.74.1)
-  - JCore (5.5.0)
-  - JCoreRN (2.3.7):
-    - JCore (= 5.5.0)
+  - JCore (5.6.0)
+  - JCoreRN (2.3.8):
+    - JCore (= 5.6.0)
     - React
-  - JPush (6.2.0):
-    - JCore (> 5.1.1)
-  - JPushRN (3.2.8):
-    - JPush (= 6.2.0)
+  - JPush (6.3.0):
+    - JCore (> 5.5.0)
+  - JPushRN (3.4.0):
+    - JPush (= 6.3.0)
     - React
   - RCT-Folly (2024.01.01.00):
     - boost
@@ -1364,10 +1364,10 @@ SPEC CHECKSUMS:
   fmt: 4c2741a687cc09f0634a2e2c72a838b99f1ff120
   glog: c5d68082e772fa1c511173d6b30a9de2c05a69a2
   hermes-engine: 16b8530de1b383cdada1476cf52d1b52f0692cbc
-  JCore: 38810b2235642507e9632ceb5bb66805042909bb
-  JCoreRN: e43ceff2d36551a120af05d2b9508bd7058ff9f4
-  JPush: eb729308f4d3c579840d4ba41a67065e8c491ada
-  JPushRN: 60386a9b74ee49c1e647d48e3c6be3497e1dc71f
+  JCore: 8917bec456f222197e2c9e7b38c5c9315cd03718
+  JCoreRN: 8c13fb256a5b5f64b67be60bf9f0eb25b8849a38
+  JPush: 51edf7cd44403b62aec64bc117d5fcc71e008ebb
+  JPushRN: e3a4e1433543476a586790bd2ca18f1ab09b9cf2
   RCT-Folly: 5dc73daec3476616d19e8a53f0156176f7b55461
   RCTDeprecation: efb313d8126259e9294dc4ee0002f44a6f676aba
   RCTRequired: f49ea29cece52aee20db633ae7edc4b271435562
@@ -1420,4 +1420,4 @@ SPEC CHECKSUMS:
 
 PODFILE CHECKSUM: 71a689932e49f453bd6454dd189b45915dda66a0
 
-COCOAPODS: 1.14.3
+COCOAPODS: 1.17.0

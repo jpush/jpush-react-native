@@ -4,14 +4,23 @@
 
 ## 1. 安装含 Expo 插件的版本
 
-截至 2026-12-03，npm 已发布的 `jpush-react-native@3.3.0` 只有普通 RN 入口。试用 Expo 功能时，在**应用项目根目录**执行以下命令，固定到已验证的实现提交，并安装配套的 JCore。这个提交的包内版本号也是 `3.3.0`。[对应 PR](https://github.com/jpush/jpush-react-native/pull/983)
+Expo 配置插件从 RN 插件 **3.4.0** 开始提供。在**应用项目根目录**执行 `npm view jpush-react-native@3.4.0 version`。返回 `3.4.0` 后，安装该版本和配套的 JCore：
+
+```sh
+npm install --save-exact jpush-react-native@3.4.0 jcore-react-native@2.3.8
+```
+
+若 npm 尚未提供 3.4.0，可先安装已合入主分支、包含 Expo 功能的源码提交。下列快照的包内版本仍为 `3.3.0`，同号的 npm 包只有普通 RN 入口。[Expo 功能合并记录](https://github.com/jpush/jpush-react-native/pull/983)
 
 ```sh
 npm install --save-exact 'https://codeload.github.com/jpush/jpush-react-native/tar.gz/7f9a9a62a9284527562d6375e93e105b3634a1a5' jcore-react-native@2.3.8
-node -p "require.resolve('jpush-react-native/app.plugin.js')"
 ```
 
-第二条命令应输出以 `jpush-react-native/app.plugin.js` 结尾的路径。建议提交应用的依赖锁文件，让团队和 EAS 构建使用同一份代码。
+两种安装方式都可用以下命令检查，输出路径应以 `jpush-react-native/app.plugin.js` 结尾。建议提交应用的依赖锁文件，让团队和 EAS 构建使用同一份代码。
+
+```sh
+node -p "require.resolve('jpush-react-native/app.plugin.js')"
+```
 
 ## 2. 准备应用并填写 Expo 配置
 
@@ -72,7 +81,7 @@ module.exports = ({ config }) => {
 
 ## 3. 按需启用 Android 厂商通道
 
-只使用极光基础通道时可直接到第 4 步。要接入厂商通道，先在厂商平台注册同包名应用，按厂商要求配置实际签名，再到**极光控制台 → 消息推送 → 推送设置 → 集成设置**填写服务端参数并启用通道。下表中除华硕外的字段都加在上例的 `push` 对象里。多个选项可并存。[厂商参数申请](https://docs.jiguang.cn/jpush/client/Android/android_3rd_param) · [逐厂商原生指南](https://docs.jiguang.cn/jpush/client/Android/android_3rd_guide)
+只使用极光基础通道时可直接到第 4 步。要接入厂商通道，先在厂商平台注册同包名应用，按厂商要求配置实际签名，再到**极光控制台 → 消息推送 → 推送设置 → 集成设置**填写服务端参数并启用通道。在上例的 `push` 对象中按需添加下表中的通道配置，多个通道可以同时启用。[厂商参数申请](https://docs.jiguang.cn/jpush/client/Android/android_3rd_param) · [逐厂商原生指南](https://docs.jiguang.cn/jpush/client/Android/android_3rd_guide)
 
 | 通道 | 加到 `push` 的配置 | 值与文件 |
 |---|---|---|
@@ -83,7 +92,6 @@ module.exports = ({ config }) => {
 | vivo | `vivo: { appId, appKey }` | 两项均为字符串 |
 | 魅族 | `meizu: { appId, appKey }` | 两项均为字符串，可带或省略 `MZ-` |
 | FCM | `fcm: true` | 同时设置 Expo 的 `android.googleServicesFile`，例如 `./config/google-services.json`。使用 Firebase 为该 Android App 下载的客户端 JSON |
-| 华硕 | 无需填写 | JPush 主 SDK 内置接收器。在极光控制台启用，并在受支持的机型和系统上验证 |
 
 例如同时接华为与 FCM，可将两个 JSON 放在项目根目录下的 `config/`，再为第 2 步的配置增加以下环境变量。其他五个通道的完整环境变量写法可直接参考[可运行的全厂商配置](../example-expo/app.config.js)。
 
@@ -141,7 +149,12 @@ export function startPush(onNotification, onRegistrationId) {
 }
 ```
 
-首次注册可能晚于 `init()` 返回，因此要保留连接监听。iOS 在应用首次初始化后的冷启动会提前注册通知委托，在对应 JS 监听器就绪后交付缓存的点击。查看完整的权限申请、RID 显示和清理代码，可参照[示例 App](../example-expo/App.js)。
+首次取得 RID 可能晚于 `init()` 返回，因此要保留连接监听。完整的权限申请、RID 显示和监听器清理代码见[示例 App](../example-expo/App.js)。
+
+Android 和 iOS 都通过 `JPush.addNotificationListener` 接收远程通知点击，回调中的 `notificationEventType` 为 `notificationOpened`。请按示例先注册监听器，再调用 `JPush.init()`。
+
+- Android 收到通知点击广播时会暂存最近一次点击，在 `JPush.init()` 中发送并清除。RN 上下文已就绪时，SDK 的通知点击回调可直接发送事件。
+- iOS 应用首次调用 `JPush.init()` 后，后续冷启动会在 AppDelegate 中提前注册通知委托。如果远程或本地通知的点击先于对应的 JS 监听器注册，插件会暂存点击，待该监听器注册后再发送。
 
 ## 6. 验收与排查
 

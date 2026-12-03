@@ -4,12 +4,11 @@
 
 ## 安装和配置
 
-首次试用可检出与指南相同的实现提交。已有该版本源码时，从仓库根目录的 `cd example-expo` 开始。
+首次运行可从主分支检出示例。已有包含 Expo 配置插件的源码时，从仓库根目录的 `cd example-expo` 开始。
 
 ```sh
 git clone https://github.com/jpush/jpush-react-native.git
 cd jpush-react-native
-git switch --detach 7f9a9a62a9284527562d6375e93e105b3634a1a5
 cd example-expo
 npm install --install-links
 node -p "require.resolve('jpush-react-native/app.plugin.js')"
@@ -35,7 +34,6 @@ JPUSH_APNS_ENV=development
 | vivo | `VIVO_APP_ID`、`VIVO_APP_KEY` |
 | 魅族 | `MEIZU_APP_ID`、`MEIZU_APP_KEY` |
 | FCM | `GOOGLE_SERVICES_FILE=./config/google-services.json` |
-| 华硕 | 主 SDK 内置，在极光控制台启用 |
 
 [完整示例配置](app.config.js) · [厂商参数与开通说明](../documents/Expo-integration.md#android-vendors)
 

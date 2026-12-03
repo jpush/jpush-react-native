@@ -6,7 +6,7 @@
 
 ### Android 厂商通道
 
-小米、华为、荣耀、OPPO、vivo、魅族和 FCM 可以单独或组合启用，华硕由原生 SDK 内置。字段名、服务文件位置和验收办法见[厂商配置表](documents/Expo-integration.md#android-vendors)。
+小米、华为、荣耀、OPPO、vivo、魅族和 FCM 可以单独或组合启用。字段名、服务文件位置和验收办法见[厂商配置表](documents/Expo-integration.md#android-vendors)。
 
 下文的手工链接、Gradle 和 Xcode 配置适用于自行维护原生工程的普通 RN 项目。Expo 自定义构建的操作步骤均在上述指南中。
 
