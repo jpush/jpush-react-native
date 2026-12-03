@@ -1,3 +1,11 @@
+## 3.4.0
+
+- 新增 Expo 配置插件和可运行示例，支持 Android 和 iOS 自定义构建。两端均可通过 `JPush.addNotificationListener` 接收远程通知点击事件（`notificationOpened`）。普通 RN 项目可继续使用原有接入方式。
+- Android 支持按需组合小米、华为、荣耀、OPPO、vivo、魅族和 FCM 通道。
+- iOS 应用首次调用 `JPush.init()` 后，后续冷启动会在 AppDelegate 中提前注册通知委托。若对应的 JS 监听器尚未注册，插件会暂存点击，待监听器注册后再发送。
+
+[Expo 接入指南（Android 和 iOS）](documents/Expo-integration.md)
+
 ## 3.3.0
 
 - Android/iOS JPush6.2.0→6.3.0，要求配套jcore-react-native>=2.3.8（JCore5.6.0）；保持原最低平台声明。
